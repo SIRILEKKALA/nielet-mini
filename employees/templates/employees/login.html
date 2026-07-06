@@ -1,0 +1,63 @@
+{% extends 'employees/base.html' %}
+
+{% block title %}Sign In | Employee Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);">
+    <div class="row w-100 justify-content-center">
+        <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+            
+            <!-- Glassmorphic Login Card -->
+            <div class="card border-0 shadow-lg" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.15); border-radius: 24px;">
+                <div class="card-body p-5">
+                    
+                    <!-- Branding Header -->
+                    <div class="text-center mb-5">
+                        <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px; border-radius: 16px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);">
+                            <i class="bi bi-people text-white fs-2"></i>
+                        </div>
+                        <h2 class="text-white font-family-title fw-700">Welcome Back</h2>
+                        <p class="text-white-50">Sign in to manage employee directory</p>
+                    </div>
+
+                    <!-- Django Form -->
+                    <form method="POST" autocomplete="off">
+                        {% csrf_token %}
+                        
+                        <!-- Username Field -->
+                        <div class="mb-4">
+                            <label for="id_username" class="form-label text-white-50 small font-weight-600">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0 text-white-50" style="border-color: rgba(255,255,255,0.15); border-radius: 12px 0 0 12px;">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input type="text" name="username" id="id_username" class="form-control bg-transparent text-white border-start-0" placeholder="Enter administrator username" required style="border-color: rgba(255,255,255,0.15); border-radius: 0 12px 12px 0; outline: none; box-shadow: none;" onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='rgba(255,255,255,0.15)'">
+                            </div>
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="mb-4">
+                            <label for="id_password" class="form-label text-white-50 small font-weight-600">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0 text-white-50" style="border-color: rgba(255,255,255,0.15); border-radius: 12px 0 0 12px;">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                <input type="password" name="password" id="id_password" class="form-control bg-transparent text-white border-start-0" placeholder="Enter password" required style="border-color: rgba(255,255,255,0.15); border-radius: 0 12px 12px 0; outline: none; box-shadow: none;" onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='rgba(255,255,255,0.15)'">
+                            </div>
+                        </div>
+
+                        <!-- Login Button -->
+                        <div class="d-grid mt-5">
+                            <button type="submit" class="btn btn-gradient py-3">
+                                Sign In <i class="bi bi-box-arrow-in-right ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                    
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

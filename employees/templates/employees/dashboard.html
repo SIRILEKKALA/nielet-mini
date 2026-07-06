@@ -1,0 +1,270 @@
+{% extends 'employees/base.html' %}
+{% load employee_filters %}
+
+{% block title %}Dashboard | Employee Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <!-- Title & Call to Action -->
+    <div class="row align-items-center mb-5">
+        <div class="col-12 col-md-6 mb-3 mb-md-0">
+            <h2 class="font-family-title fw-700 text-dark mb-1">Admin Dashboard</h2>
+            <p class="text-muted mb-0">Overview of organization directory and staffing metrics</p>
+        </div>
+        <div class="col-12 col-md-6 d-flex justify-content-md-end gap-2 align-items-center">
+            <!-- Search & Filter Form -->
+            <form method="GET" class="d-flex align-items-center gap-2 flex-grow-1 flex-md-grow-0" style="max-width: 400px;">
+                <div class="input-group">
+                    <input type="text" name="q" value="{{ query }}" class="form-control border-end-0" placeholder="Search by name, ID, email..." style="border-radius: 12px 0 0 12px; border-color: #e5e7eb;">
+                    {% if selected_dept %}
+                        <input type="hidden" name="department" value="{{ selected_dept }}">
+                    {% endif %}
+                    <button class="btn btn-outline-secondary border-start-0 bg-white text-muted" type="submit" style="border-radius: 0 12px 12px 0; border-color: #e5e7eb;">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+                {% if query or selected_dept %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-light text-muted" title="Clear Filters" style="border-radius: 12px; border: 1px solid #e5e7eb;">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                {% endif %}
+            </form>
+            <a href="{% url 'employee_add' %}" class="btn btn-gradient text-nowrap">
+                <i class="bi bi-plus-lg me-1"></i> Add Employee
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <!-- Card 1: Total Employees -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted text-uppercase small font-weight-600">Total Employees</span>
+                        <h2 class="display-6 fw-700 font-family-title mt-2 mb-0">{{ total_employees }}</h2>
+                    </div>
+                    <div class="d-inline-flex align-items-center justify-content-center" style="width: 54px; height: 54px; border-radius: 14px; background: rgba(79, 70, 229, 0.1); color: #4f46e5;">
+                        <i class="bi bi-people-fill fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Average Salary -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted text-uppercase small font-weight-600">Average Salary</span>
+                        <h2 class="display-6 fw-700 font-family-title mt-2 mb-0">${{ avg_salary|floatformat:2 }}</h2>
+                    </div>
+                    <div class="d-inline-flex align-items-center justify-content-center" style="width: 54px; height: 54px; border-radius: 14px; background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                        <i class="bi bi-cash-coin fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Department Filter Pills -->
+        <div class="col-12 col-xl-4">
+            <div class="glass-card p-4 h-100">
+                <span class="text-muted text-uppercase small font-weight-600 mb-2 d-block">Filter By Department</span>
+                <div class="d-flex flex-wrap gap-1.5 mt-2">
+                    <a href="?{% if query %}q={{ query }}&{% endif %}" class="badge text-decoration-none {% if not selected_dept %}bg-dark text-white{% else %}bg-light text-dark border{% endif %} rounded-pill px-3 py-2 font-weight-500">
+                        All
+                    </a>
+                    {% for dept_code, dept_name in departments %}
+                        <a href="?department={{ dept_code }}{% if query %}&q={{ query }}{% endif %}" class="badge text-decoration-none {% if selected_dept == dept_code %}bg-dark text-white{% else %}bg-light text-dark border{% endif %} rounded-pill px-3 py-2 font-weight-500">
+                            {{ dept_name }} ({{ dept_counts|get_item:dept_code }})
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Directory List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                
+                {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>ID</th>
+                                <th>Contact</th>
+                                <th>Department</th>
+                                <th>Designation</th>
+                                <th>Joining Date</th>
+                                <th class="text-end">Salary</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for employee in page_obj %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-initials me-3">
+                                            {{ employee.first_name|slice:":1" }}{{ employee.last_name|slice:":1" }}
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-600">{{ employee.full_name }}</h6>
+                                            <span class="text-muted small">Added {{ employee.created_at|date:"M d, Y" }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="font-weight-600 text-muted">{{ employee.employee_id }}</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-column text-muted small">
+                                        <span><i class="bi bi-envelope me-1.5"></i>{{ employee.email }}</span>
+                                        <span><i class="bi bi-telephone me-1.5"></i>{{ employee.phone }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if employee.department == 'HR' %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1.5 font-weight-600">Human Resources</span>
+                                    {% elif employee.department == 'IT' %}
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1.5 font-weight-600">Information Technology</span>
+                                    {% elif employee.department == 'FIN' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1.5 font-weight-600">Finance & Accounts</span>
+                                    {% elif employee.department == 'MKT' %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1.5 font-weight-600">Marketing & Sales</span>
+                                    {% elif employee.department == 'OPS' %}
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3 py-1.5 font-weight-600">Operations</span>
+                                    {% elif employee.department == 'RD' %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1.5 font-weight-600">Research & Dev</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark border rounded-pill px-3 py-1.5 font-weight-600">{{ employee.get_department_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="font-weight-500">{{ employee.designation }}</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted">{{ employee.date_of_joining|date:"M d, Y" }}</span>
+                                </td>
+                                <td class="text-end font-weight-600 text-dark">
+                                    ${{ employee.salary|floatformat:2 }}
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a href="{% url 'employee_update' employee.pk %}" class="btn btn-sm btn-outline-secondary border-0" style="border-radius: 8px;" title="Edit Employee">
+                                            <i class="bi bi-pencil-square text-primary fs-5"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary border-0" style="border-radius: 8px;" onclick="confirmDelete('{{ employee.pk }}', '{{ employee.full_name }}')" title="Delete Employee">
+                                            <i class="bi bi-trash3 text-danger fs-5"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination navigation -->
+                {% if page_obj.has_other_pages %}
+                <nav class="d-flex justify-content-between align-items-center mt-4">
+                    <span class="text-muted small">
+                        Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                    <ul class="pagination pagination-custom mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_dept %}&department={{ selected_dept }}{% endif %}">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left"></i></span></li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if selected_dept %}&department={{ selected_dept }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_dept %}&department={{ selected_dept }}{% endif %}">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right"></i></span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <!-- Empty State -->
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-person-x-fill text-muted" style="font-size: 4.5rem; opacity: 0.3;"></i>
+                    </div>
+                    <h4>No employees found</h4>
+                    <p class="text-muted col-lg-6 mx-auto">We couldn't find any employees matching the search criteria or department filter. Try widening your search or add a new employee profile.</p>
+                    <a href="{% url 'employee_add' %}" class="btn btn-gradient mt-2">
+                        <i class="bi bi-person-plus-fill me-1"></i> Add Employee
+                    </a>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Dialog for Delete Confirmation -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title font-family-title fw-600" id="deleteConfirmModalLabel">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <p class="mb-0">Are you sure you want to permanently remove employee <strong id="deleteEmployeeName" class="text-danger"></strong>? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <form id="deleteForm" method="POST" action="">
+                    {% csrf_token %}
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius: 10px;">Cancel</button>
+                    <button type="submit" class="btn btn-danger" style="border-radius: 10px; box-shadow: 0 4px 12px rgba(220, 53, 69, 0.2);">Yes, Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // JS helper for setting up the delete confirmation modal
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+    const deleteForm = document.getElementById('deleteForm');
+    const deleteNameSpan = document.getElementById('deleteEmployeeName');
+
+    function confirmDelete(id, name) {
+        // Set action url dynamically
+        deleteForm.action = `/delete/${id}/`;
+        deleteNameSpan.textContent = name;
+        deleteModal.show();
+    }
+</script>
+{% endblock %}
